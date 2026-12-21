@@ -199,9 +199,11 @@
     const fadeSeconds = 3;
     const maxTips = 28;
     const padding = 6;
+    const mutationRate = 1.8;
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let segments = [];
+    let mutations = [];
     let startTime = 0;
 
     // simulates a pure-birth process forward in time and returns the root lineage
@@ -239,10 +241,21 @@
     function collectSegments(node, tipCount, out) {
       const x = padding + (node.x + 0.5) / tipCount * (canvas.clientWidth - 2 * padding);
       out.push({ kind: "vertical", x, from: node.start, to: node.end });
+      placeMutations(x, node.start, node.end);
       if (node.children.length === 2) {
         const [left, right] = node.children.map((child) => padding + (child.x + 0.5) / tipCount * (canvas.clientWidth - 2 * padding));
         out.push({ kind: "horizontal", from: left, to: right, at: node.end });
         node.children.forEach((child) => collectSegments(child, tipCount, out));
+      }
+    }
+
+    // scatters a poisson-distributed number of mutations uniformly along a branch
+    function placeMutations(x, from, to) {
+      let time = from;
+      while (true) {
+        time += -Math.log(Math.random()) / mutationRate;
+        if (time >= to) return;
+        mutations.push({ x, at: time });
       }
     }
 
@@ -251,6 +264,7 @@
       const counter = { next: 0 };
       assignX(root, counter);
       segments = [];
+      mutations = [];
       collectSegments(root, counter.next, segments);
       startTime = performance.now();
       canvas.classList.remove("fading");
@@ -283,6 +297,18 @@
         }
       }
 
+      context.stroke();
+
+      // mutation ticks pop out sideways once the growing branch passes them
+      context.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+      context.lineWidth = 2;
+      context.beginPath();
+      for (const mutation of mutations) {
+        if (mutation.at >= progress) continue;
+        const halfWidth = 4 * Math.min((progress - mutation.at) / 0.03, 1);
+        context.moveTo(mutation.x - halfWidth, toY(mutation.at));
+        context.lineTo(mutation.x + halfWidth, toY(mutation.at));
+      }
       context.stroke();
     }
 
