@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tobia Simon Ochsner</title>
+  <meta name="description" content="Tobia Simon Ochsner – projects in Bayesian phylogenetics and more.">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --fg: #1d1d1b;
+      --muted: #6b6a66;
+      --accent: #ffdd03;
+      --line: #e6e3dc;
+      --tree: #d3d0c8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161615;
+        --fg: #ecebe7;
+        --muted: #9a9993;
+        --line: #2c2b29;
+        --tree: #3a3936;
+      }
+      h1 span {
+        background: linear-gradient(transparent 84%, var(--accent) 84%, var(--accent) 96%, transparent 96%) !important;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 96px 24px 64px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    h1 span {
+      background: linear-gradient(transparent 62%, var(--accent) 62%, var(--accent) 92%, transparent 92%);
+    }
+    .intro { color: var(--muted); margin: 0 0 56px; }
+    h2 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { border-top: 1px solid var(--line); }
+    li:last-child { border-bottom: 1px solid var(--line); }
+    li a {
+      display: block;
+      padding: 18px 0;
+      color: inherit;
+      text-decoration: none;
+    }
+    .name { font-weight: 600; }
+    .name::after { content: " ↗"; color: var(--muted); font-weight: 400; }
+    li { position: relative; }
+    li a::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 18px;
+      bottom: 18px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    li a:hover::before { opacity: 1; }
+    li a:hover .name {
+      background: var(--accent);
+      color: #1d1d1b;
+      box-shadow: 0 0 0 3px var(--accent);
+      border-radius: 2px;
+    }
+    li a:hover .name::after { color: inherit; }
+    .desc { display: block; color: var(--muted); font-size: 0.95rem; }
+    .intro a {
+      color: var(--fg);
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+    .intro a:hover { background: var(--accent); color: #1d1d1b; }
+
+    /* cursor glow */
+    .glow { display: none; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .glow {
+        --x: 50vw;
+        --y: 30vh;
+        display: block;
+        position: fixed;
+        left: var(--x);
+        top: var(--y);
+        width: 560px;
+        height: 560px;
+        translate: -50% -50%;
+        z-index: 1;
+        will-change: left, top;
+        pointer-events: none;
+        background: var(--accent);
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(closest-side, #000, transparent);
+        -webkit-mask-composite: source-in;
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(closest-side, #000, transparent);
+        mask-composite: intersect;
+        opacity: 0;
+        transition: left 0.2s ease-out, top 0.2s ease-out, opacity 0.6s;
+      }
+      .glow.visible { opacity: 0.5; }
+      main { position: relative; z-index: 2; }
+    }
+    /* growing tree */
+    .tree {
+      display: none;
+      position: fixed;
+      right: 24px;
+      bottom: 0;
+      width: 280px;
+      height: 340px;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 3s;
+    }
+    .tree.fading { opacity: 0; }
+    @media (min-width: 1000px) {
+      .tree { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <canvas class="tree" aria-hidden="true"></canvas>
+  <main>
+    <h1><span>Tobia Simon Ochsner</span></h1>
+    <p class="intro">I build tools for Bayesian phylogenetics, and the occasional side project. · <a href="https://github.com/tochsner">GitHub</a></p>
+
+    <h2>Projects</h2>
+    <ul>
+      <li>
+        <a href="https://phylodata.com">
+          <span class="name">PhyloData</span>
+          <span class="desc">Curated Bayesian phylogenetics experiments from published papers, with BEAST 2 model packages and Java and Python libraries.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://phylospec.com">
+          <span class="name">PhyloSpec</span>
+          <span class="desc">A community working group standardizing phylogenetic model components and a shared modeling language for inference engines.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/tochsner/beast-emat">
+          <span class="name">Bumblebee</span>
+          <span class="desc">Giving BEAST 2 wings: explicitly annotated mutation trees and improved operators for much faster convergence.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://explore-bccd.vercel.app/">
+          <span class="name">Explore BCCD</span>
+          <span class="desc">An interactive explorer for BCCD.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://sixalbums.com">
+          <span class="name">Six Albums</span>
+          <span class="desc">One album per genre each day, from Rolling Stone's 250 Greatest Albums of the 21st Century.</span>
+        </a>
+      </li>
+    </ul>
+  </main>
+  <script>
+    const glow = document.querySelector(".glow");
+    document.addEventListener("pointermove", (event) => {
+      glow.style.setProperty("--x", event.clientX + "px");
+      glow.style.setProperty("--y", event.clientY + "px");
+      glow.classList.add("visible");
+    });
+    document.documentElement.addEventListener("pointerleave", () => glow.classList.remove("visible"));
+    const canvas = document.querySelector(".tree");
+    const context = canvas.getContext("2d");
+    const growSeconds = 30;
+    const holdSeconds = 12;
+    const fadeSeconds = 3;
+    const maxTips = 28;
+    const padding = 6;
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let segments = [];
+    let startTime = 0;
+
+    // simulates a pure-birth process forward in time and returns the root lineage
+    function simulateTree() {
+      const birthRate = 3.2;
+      const newLineage = (start) => ({ start, end: 1, children: [] });
+
+      const root = newLineage(0);
+      let active = [root];
+      let time = 0.06;
+
+      while (active.length < maxTips && time < 1) {
+        const index = Math.floor(Math.random() * active.length);
+        const parent = active[index];
+        parent.end = time;
+        parent.children = [newLineage(time), newLineage(time)];
+        active.splice(index, 1, ...parent.children);
+
+        time += -Math.log(Math.random()) / (birthRate * active.length);
+      }
+
+      return root;
+    }
+
+    // lays out tips left to right and places each parent above the middle of its children
+    function assignX(node, counter) {
+      if (node.children.length === 0) {
+        node.x = counter.next++;
+        return;
+      }
+      node.children.forEach((child) => assignX(child, counter));
+      node.x = (node.children[0].x + node.children[1].x) / 2;
+    }
+
+    function collectSegments(node, tipCount, out) {
+      const x = padding + (node.x + 0.5) / tipCount * (canvas.clientWidth - 2 * padding);
+      out.push({ kind: "vertical", x, from: node.start, to: node.end });
+      if (node.children.length === 2) {
+        const [left, right] = node.children.map((child) => padding + (child.x + 0.5) / tipCount * (canvas.clientWidth - 2 * padding));
+        out.push({ kind: "horizontal", from: left, to: right, at: node.end });
+        node.children.forEach((child) => collectSegments(child, tipCount, out));
+      }
+    }
+
+    function plantTree() {
+      const root = simulateTree();
+      const counter = { next: 0 };
+      assignX(root, counter);
+      segments = [];
+      collectSegments(root, counter.next, segments);
+      startTime = performance.now();
+      canvas.classList.remove("fading");
+    }
+
+    function resizeCanvas() {
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * ratio;
+      canvas.height = canvas.clientHeight * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function drawTree(progress) {
+      const height = canvas.clientHeight - padding;
+      const toY = (time) => canvas.clientHeight - time * height;
+
+      context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      context.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--tree");
+      context.lineWidth = 1.25;
+      context.lineCap = "round";
+      context.beginPath();
+
+      for (const segment of segments) {
+        if (segment.kind === "vertical" && segment.from < progress) {
+          context.moveTo(segment.x, toY(segment.from));
+          context.lineTo(segment.x, toY(Math.min(segment.to, progress)));
+        } else if (segment.kind === "horizontal" && segment.at < progress) {
+          context.moveTo(segment.from, toY(segment.at));
+          context.lineTo(segment.to, toY(segment.at));
+        }
+      }
+
+      context.stroke();
+    }
+
+    function animate(now) {
+      const elapsed = (now - startTime) / 1000;
+      drawTree(Math.min(elapsed / growSeconds, 1));
+
+      if (elapsed > growSeconds + holdSeconds) canvas.classList.add("fading");
+      if (elapsed > growSeconds + holdSeconds + fadeSeconds) plantTree();
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      plantTree();
+      if (reduceMotion) drawTree(1);
+    });
+
+    resizeCanvas();
+    plantTree();
+    if (reduceMotion) {
+      drawTree(1);
+    } else {
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>
